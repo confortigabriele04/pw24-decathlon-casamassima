@@ -1,20 +1,14 @@
 """Interfaccia per il confronto degli scenari di domanda e scorte."""
 
 from datetime import timedelta
-import importlib
 
 import pandas as pd
 import streamlit as st
 
 from genera_domanda import generate_rows
 from previsioni import METHODS, backtest, forecast, load_series, metrics
-import scorte
+from scorte import SERVICE_LEVEL, SLED_WEEKLY_CAPACITY, estimate_stocks
 from verifica_lead_time import cumulative_errors
-
-scorte = importlib.reload(scorte)
-SERVICE_LEVEL = scorte.SERVICE_LEVEL
-SLED_WEEKLY_CAPACITY = scorte.SLED_WEEKLY_CAPACITY
-estimate_stocks = scorte.estimate_stocks
 
 ARTICLES = {
     "BORRACCIA": "Borraccia 100 · 500 ml",
@@ -26,6 +20,7 @@ METHOD_LABELS = {
     "media_mobile": "Media mobile",
     "regressione": "Regressione lineare",
     "stagionale": "Previsione stagionale",
+    "holt_winters": "Holt-Winters additivo",
 }
 STOCK_LABELS = ("Ciclica media", "Sicurezza", "Anticipata", "In transito")
 BASE = "Base"

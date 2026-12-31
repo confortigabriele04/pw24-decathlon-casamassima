@@ -1,6 +1,7 @@
 """Verifiche riproducibili del PW 24 con la sola libreria standard."""
 
 import csv
+import math
 import unittest
 
 from genera_domanda import ARTICLES, WEEKS, generate_rows
@@ -20,6 +21,19 @@ class TestPrevisioni(unittest.TestCase):
     def test_ciclo_stagionale(self):
         ciclo = list(range(52))
         self.assertEqual(forecast("stagionale", ciclo, 54), ciclo + [0, 1])
+
+    def test_holt_winters_trend_e_stagionalita(self):
+        serie = [
+            20.0 + 0.5 * t + 6.0 * math.cos(2 * math.pi * t / 52)
+            for t in range(156)
+        ]
+        previste = forecast("holt_winters", serie, 4)
+        attese = [
+            20.0 + 0.5 * t + 6.0 * math.cos(2 * math.pi * t / 52)
+            for t in range(156, 160)
+        ]
+        for p, a in zip(previste, attese):
+            self.assertAlmostEqual(p, a, places=6)
 
     def test_assenza_di_dati_futuri(self):
         valori = list(range(WEEKS))

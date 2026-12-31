@@ -13,7 +13,14 @@ TRAIN_WEEKS = 156
 MOVING_WINDOW = 4
 SEASON = 52
 FUTURE_WEEKS = 12
-METHODS = ("media_mobile", "regressione", "stagionale")
+METHODS = ("media_mobile", "regressione", "stagionale", "holt_winters")
+HW_GRID = (
+    (alpha, beta, gamma)
+    for alpha in (0.1, 0.2, 0.35)
+    for beta in (0.01, 0.05, 0.15)
+    for gamma in (0.1, 0.25, 0.4)
+)
+HW_PARAMS = tuple(HW_GRID)
 
 
 def load_series():
@@ -36,6 +43,36 @@ def load_series():
     }
 
 
+def _holt_winters_run(history, horizon, alpha, beta, gamma):
+    m = SEASON
+    first_mean = mean(history[:m])
+    trend = (
+        sum(history[i + m] - history[i] for i in range(m)) / (m * m)
+        if len(history) >= 2 * m
+        else 0.0
+    )
+    half = (m - 1) / 2
+    seasonals = [history[i] - (first_mean + trend * (i - half)) for i in range(m)]
+    level = first_mean - trend * (half + 1)
+    sse = 0.0
+    for t, y in enumerate(history):
+        s_prev = seasonals[t % m]
+        pred = level + trend + s_prev
+        if t >= m:
+            err = y - pred
+            sse += err * err
+        new_level = alpha * (y - s_prev) + (1.0 - alpha) * (level + trend)
+        new_trend = beta * (new_level - level) + (1.0 - beta) * trend
+        seasonals[t % m] = gamma * (y - new_level) + (1.0 - gamma) * s_prev
+        level, trend = new_level, new_trend
+    n = len(history)
+    preds = [
+        max(0.0, level + (h + 1) * trend + seasonals[(n + h) % m])
+        for h in range(horizon)
+    ]
+    return preds, sse
+
+
 def forecast(method, history, horizon):
     if method == "media_mobile":
         level = mean(history[-MOVING_WINDOW:])
@@ -49,6 +86,17 @@ def forecast(method, history, horizon):
     if method == "stagionale":
         last_season = history[-SEASON:]
         return [last_season[offset % SEASON] for offset in range(horizon)]
+    if method == "holt_winters":
+        if len(history) < SEASON:
+            raise ValueError("Storico insufficiente per Holt-Winters")
+        best_sse = float("inf")
+        best_preds = None
+        for alpha, beta, gamma in HW_PARAMS:
+            preds, sse = _holt_winters_run(history, horizon, alpha, beta, gamma)
+            if sse < best_sse:
+                best_sse = sse
+                best_preds = preds
+        return best_preds
     raise ValueError(f"Metodo sconosciuto: {method}")
 
 

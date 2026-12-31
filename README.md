@@ -24,12 +24,12 @@ I parametri sono scelte didattiche. Per rigenerare il CSV eseguire `python gener
 
 Eseguire `python previsioni.py` con Python 3.10 o successivo. Sono sufficienti le librerie standard.
 
-I tre metodi sono fissati prima della valutazione. La media mobile usa le ultime quattro settimane e mantiene costante il livello previsto lungo l'orizzonte. La regressione lineare stima il trend su tutto lo storico disponibile a ogni origine e limita a zero le previsioni negative. Il metodo stagionale ripete le ultime 52 settimane.
+I quattro metodi sono fissati prima della valutazione. La media mobile usa le ultime quattro settimane e mantiene costante il livello previsto lungo l'orizzonte. La regressione lineare stima il trend su tutto lo storico disponibile a ogni origine e limita a zero le previsioni negative. Il metodo stagionale ripete le ultime 52 settimane. Il modello Holt-Winters a stagionalità additiva aggiorna livello, trend e componenti stagionali su periodo 52, selezionando i parametri di smorzamento `(alpha, beta, gamma)` su una griglia predefinita mediante errore quadratico in-sample sui soli dati disponibili a ciascuna origine.
 
 Le prime 156 settimane formano lo storico iniziale. Per ciascuna delle ultime 52 settimane si formula una previsione a un passo usando soltanto le osservazioni precedenti, aggiornando lo storico dopo ciascuna previsione. Il MAE in pezzi per settimana guida la scelta. A parità di MAE prevale il RMSE più basso. I punteggi descrivono la selezione su questa simulazione. Servirebbe una finestra indipendente per valutare il metodo selezionato su ulteriori dati.
 
-- `metriche.csv` contiene 12 confronti articolo–metodo e identifica il vincitore per articolo.
-- `backtest.csv` contiene 624 previsioni individuali e i relativi errori (domanda simulata meno previsione).
+- `metriche.csv` contiene 16 confronti articolo–metodo e identifica il vincitore per articolo.
+- `backtest.csv` contiene 832 previsioni individuali e i relativi errori (domanda simulata meno previsione).
 - `previsioni_future.csv` contiene 12 settimane per articolo dal 29 dicembre 2025, generate dalla fine della serie simulata usando tutto lo storico disponibile. Le quantità attese possono essere frazionarie.
 - Per la scorta di sicurezza, il backtest supporta anche orizzonti comuni di più settimane. Il modulo scorte stima gli errori cumulati per ciascun lead time e confronta gli scenari per lo stesso articolo.
 
@@ -58,11 +58,11 @@ python -m pip install -r requirements.txt
 python -m streamlit run dashboard.py
 ```
 
-Lo scenario base usa il CSV e un lead time di due settimane. Il modificato usa lo stesso articolo e lo stesso seed. Il trend aggiunge una pendenza in pezzi per settimana, la stagionalità aggiunge una sinusoide di 52 settimane e la variabilità scala il rumore e l'entità dei picchi casuali. Con i valori iniziali i due scenari coincidono. Modificare soltanto il lead time cambia il calcolo delle scorte legate alla durata del rifornimento e lascia intatti storico, previsioni e metriche a un passo.
+Lo scenario base usa il CSV, un lead time di due settimane, livello di servizio al 95% e (per lo slittino) capacità settimanale di 24 pezzi. Il modificato usa lo stesso articolo e lo stesso seed. Il trend aggiunge una pendenza in pezzi per settimana, la stagionalità aggiunge una sinusoide di 52 settimane e la variabilità scala il rumore e l'entità dei picchi casuali; i controlli logistici permettono di variare tempo di rifornimento (1–8 settimane), livello di servizio (85%–99%) e capacità settimanale di consegna dello slittino (10–40 pezzi). Con i valori iniziali i due scenari coincidono. Modificare soltanto i controlli di copertura lascia intatti storico, previsioni e metriche a un passo.
 
-Nella scheda **Domanda e previsioni** si vedono le serie simulate e le successive dodici settimane. **Accuratezza** confronta i tre metodi per scenario. **Scorte** mostra valori separati per scorta ciclica, di sicurezza, anticipata e in transito.
+Nella scheda **Domanda e previsioni** si vedono le serie simulate, le successive dodici settimane e il pulsante di esportazione CSV delle previsioni. **Accuratezza** confronta i quattro metodi per scenario. **Scorte** mostra valori separati per scorta ciclica, di sicurezza, anticipata e in transito, con esportazione CSV del confronto.
 
-Verifiche eseguite con Streamlit 1.66.1. Il server risponde e i test dell'interfaccia coprono i quattro articoli, la coincidenza iniziale, il passaggio da due a quattro settimane e la modifica dei tre parametri di domanda.
+Verifiche eseguite con Streamlit 1.66.1. Il server risponde e i test dell'interfaccia coprono i quattro articoli, la coincidenza iniziale, il passaggio da due a quattro settimane, i controlli di servizio e capacità e la modifica dei tre parametri di domanda.
 
 ### Confronto sull’orizzonte di rifornimento
 
@@ -70,4 +70,4 @@ La scheda Accuratezza mostra sia le metriche a una settimana sia quelle sul fabb
 
 ## Test automatici
 
-Dalla cartella del progetto, con i CSV forniti o rigenerati, eseguire `python -m unittest -v test_modelli`. I sette test usano la libreria standard di Python. Verificano la media mobile, la regressione, il ciclo stagionale, l’assenza di dati futuri nel backtest, la riserva nulla su domanda costante, la riproducibilità dello scenario neutro e la coerenza dei dodici scenari di scorta esportati.
+Dalla cartella del progetto, con i CSV forniti o rigenerati, eseguire `python -m unittest -v test_modelli`. Gli otto test usano la libreria standard di Python e sono eseguiti automaticamente ad ogni push tramite GitHub Actions. Verificano la media mobile, la regressione, il ciclo stagionale, Holt-Winters additivo su trend e stagionalità, l’assenza di dati futuri nel backtest, la riserva nulla su domanda costante, la riproducibilità dello scenario neutro e la coerenza dei dodici scenari di scorta esportati.
