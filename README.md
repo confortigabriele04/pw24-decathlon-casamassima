@@ -29,7 +29,7 @@ Le prime 156 settimane formano lo storico iniziale. Per ciascuna delle ultime 52
 - `metriche.csv` contiene 12 confronti articolo–metodo e identifica il vincitore per articolo.
 - `backtest.csv` contiene 624 previsioni individuali e i relativi errori (domanda simulata meno previsione).
 - `previsioni_future.csv` contiene 12 settimane per articolo dal 29 dicembre 2025, generate dalla fine della serie simulata usando tutto lo storico disponibile. Le quantità attese possono essere frazionarie.
-- Per la scorta di sicurezza, il backtest supporta anche orizzonti comuni di più settimane. La fase scorte dovrà stimare gli errori cumulati sul lead time specifico e confrontare gli scenari sullo stesso articolo.
+- Per la scorta di sicurezza, il backtest supporta anche orizzonti comuni di più settimane. Il modulo scorte stima gli errori cumulati per ciascun lead time e confronta gli scenari per lo stesso articolo.
 
 ## Scorte e scenari di rifornimento
 
@@ -46,7 +46,10 @@ Le componenti usano riferimenti diversi (media, obiettivo o fabbisogno iniziale)
 
 ## Dashboard interattiva
 
-Dalla cartella estratta, con Python 3.12:
+La dashboard è consultabile online su Streamlit Community Cloud:
+- [Apri la dashboard live](https://pw24-decathlon-casamassima-fakjcecteul5hb77ryeaas.streamlit.app/)
+
+In alternativa, dalla cartella del progetto con Python 3.12 o successivo:
 
 ```bash
 python -m pip install -r requirements.txt
