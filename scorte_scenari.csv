@@ -1,0 +1,13 @@
+articolo,metodo,lead_time_settimane,ciclica_media_teorica,sicurezza_obiettivo,anticipo_inizio_picco,pipeline_stimata,finestre_backtest
+BORRACCIA,regressione,1,40.0,7,0,45.6,52
+BORRACCIA,regressione,2,40.0,11,0,91.21,51
+BORRACCIA,regressione,4,40.0,14,0,182.43,49
+ELASTICO,regressione,1,50.0,6,0,53.0,52
+ELASTICO,regressione,2,50.0,10,0,106.18,51
+ELASTICO,regressione,4,50.0,15,0,213.11,49
+SLITTINO,stagionale,1,20.0,4,26,30,52
+SLITTINO,stagionale,2,20.0,4,26,66,51
+SLITTINO,stagionale,4,20.0,8,26,122,49
+CAMERA_ARIA,regressione,1,15.0,25,0,15.41,52
+CAMERA_ARIA,regressione,2,15.0,20,0,30.84,51
+CAMERA_ARIA,regressione,4,15.0,31,0,61.74,49
