@@ -65,3 +65,7 @@ Verifiche eseguite con Streamlit 1.66.1. Il server risponde e i test dell'interf
 ### Confronto sull’orizzonte di rifornimento
 
 La scheda Accuratezza mostra sia le metriche a una settimana sia quelle sul fabbisogno cumulato. Per il confronto cumulato, il controllo del tempo di rifornimento imposta un orizzonte comune a entrambi gli scenari. MAE e RMSE sono espressi in pezzi per finestra. Nella scheda Scorte ciascuno scenario conserva il suo tempo di rifornimento e usa il metodo selezionato a un passo. Eseguire `python verifica_lead_time.py` per rigenerare le tabelle di verifica a 1, 2 e 4 settimane (`metriche_lead_time.csv` e `copertura_riserva.csv`) e `python confronta_regole.py` per riprodurre il confronto tra selezione su MAE settimanale e MAE cumulato (`confronto_regole.csv`).
+
+## Test automatici
+
+Dalla cartella del progetto, con i CSV forniti o rigenerati, eseguire `python -m unittest -v test_modelli`. I sette test usano la libreria standard di Python. Verificano la media mobile, la regressione, il ciclo stagionale, l’assenza di dati futuri nel backtest, la riserva nulla su domanda costante, la riproducibilità dello scenario neutro e la coerenza dei dodici scenari di scorta esportati.
