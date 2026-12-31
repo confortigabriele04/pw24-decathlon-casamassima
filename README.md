@@ -1,5 +1,7 @@
 # PW 24 · Decathlon Casamassima
 
+![Test automatici](https://github.com/confortigabriele04/pw24-decathlon-casamassima/actions/workflows/test.yml/badge.svg)
+
 Il caso riguarda il punto vendita Decathlon di Via Noicattaro 2, 70010 Casamassima (BA). La rete distributiva aziendale costituisce il contesto logistico. Per il modello si ipotizza un flusso di reintegro da un deposito al negozio, con lead time e capacità da parametrizzare. I quattro articoli sono a catalogo nazionale. La disponibilità storica a Casamassima e i flussi interni locali non sono verificati.
 
 - [Scheda ufficiale del punto vendita](https://www.decathlon.it/store-view/negozio-sport-casamassima-bari-0070196000196)

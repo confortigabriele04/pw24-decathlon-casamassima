@@ -22,13 +22,20 @@ def safety_stock(values, method, lead_time, service_level):
     return max(0, ceil(errors[rank - 1])), len(errors)
 
 
-def estimate_stocks(article, values, method, lead_time):
+def estimate_stocks(
+    article,
+    values,
+    method,
+    lead_time,
+    service_level=SERVICE_LEVEL,
+    sled_weekly_capacity=SLED_WEEKLY_CAPACITY,
+):
     predicted = forecast(method, values, max(lead_time, WINTER_WEEKS))
-    safety, samples = safety_stock(values, method, lead_time, SERVICE_LEVEL)
+    safety, samples = safety_stock(values, method, lead_time, service_level)
     anticipation = 0
     if article == "SLITTINO":
         gaps = accumulate(
-            demand - SLED_WEEKLY_CAPACITY for demand in predicted[:WINTER_WEEKS]
+            demand - sled_weekly_capacity for demand in predicted[:WINTER_WEEKS]
         )
         anticipation = max(0, ceil(max(gaps)))
     return (
